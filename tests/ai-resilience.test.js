@@ -52,6 +52,14 @@ test("invalid keys stop retries, including API_KEY_INVALID reported as HTTP 400"
   assert.equal(calls.length, 1);
 });
 
+test("typed lookup reports Gemini's block reason without advice about length or screenshots", async t => {
+  const calls = mockReplies(t, Response.json({candidates: [{finishReason: "RECITATION"}]}));
+  await assert.rejects(lookupVerbWithAI("se réconcilier", "mock-key", {groqKey: "mock-groq-key"}), {
+    message: "Gemini blocked this request (RECITATION)."
+  });
+  assert.equal(calls.length, 1);
+});
+
 test("a rejected schema retries without optional settings within the same model", async t => {
   const calls = mockReplies(t, refused(400, "responseJsonSchema not supported"), answer({ok: true}));
   assert.equal(await testGeminiKey("mock-key"), true);

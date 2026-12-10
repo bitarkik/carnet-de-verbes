@@ -368,6 +368,14 @@ const SPECS = {
     tipExtra: "Ends in -ir, but conjugates just like an -er verb in Présent (j'ouvre, tu ouvres) + past participle ouvert!",
     ex: ["Le magasin ouvre à neuf heures.", "The shop opens at nine o'clock."]
   },
+  "découvrir": {
+    m: "to discover / to uncover", irreg: true, group: "3rd group -ir (-er endings!)", pp: "découvert",
+    pres: ["découvre", "découvres", "découvre", "découvrons", "découvrez", "découvrent"],
+    impStem: "découvr", futStem: "découvrir",
+    tipPrep: "découvrir quelque chose takes a direct object: découvrir une nouvelle ville.",
+    tipExtra: "Conjugates like ouvrir: je découvre, tu découvres, il découvre.",
+    ex: ["Nous découvrons une nouvelle ville à vélo.", "We're discovering a new city by bike."]
+  },
   "offrir": {
     m: "to offer / give (a gift)", irreg: true, group: "3rd group -ir (-er endings!)", pp: "offert",
     pres: ["offre", "offres", "offre", "offrons", "offrez", "offrent"], impStem: "offr", futStem: "offrir",
@@ -413,6 +421,7 @@ const SPECS = {
   "écrire": {
     m: "to write", irreg: true, group: "Irregular -re", pp: "écrit",
     pres: ["écris", "écris", "écrit", "écrivons", "écrivez", "écrivent"], impStem: "écriv", futStem: "écrir",
+    tipPrep: "écrire quelque chose à quelqu'un: j'écris une lettre à mon ami.",
     tipExtra: "Adds a 'v' in plural forms: nous écrivons, vous écrivez, ils écrivent.",
     ex: ["J'écris les nouveaux verbes dans mon carnet.", "I write new verbs in my notebook."]
   },
@@ -922,6 +931,17 @@ const AUDITED_REFLEXIVES = {
 
 const REFLEXIVE_INFO = {
   ...AUDITED_REFLEXIVES,
+  "se découvrir": reflexiveStudy("to uncover oneself / to discover a talent or interest in oneself",
+    ["Il", "se découvre", "en entrant dans l'église", "He takes off his hat as he enters the church."], {
+      tipPrep: "se découvrir + noun can mean discovering something about oneself: elle se découvre une passion pour le dessin.",
+      tipAux: "Use être. Compare elle s'est découverte (she uncovered herself) and elle s'est découvert une passion (she discovered a passion of her own)."
+    }),
+  "s'écrire": reflexiveStudy("to write to each other / to be written or spelled",
+    ["Nous", "nous écrivons", "souvent", "We write to each other often."], {
+      agreeWithSubject: false,
+      tipPrep: "s'écrire means to write to each other. It also describes spelling: ce mot s'écrit avec deux p.",
+      tipAux: "Use être. The table shows the reciprocal meaning, in which écrit stays the same: elles se sont écrit."
+    }),
   "se passer": { m: "to happen / to do without", tipPrep: "se passer de qqch = to do without something.", ex: ["Ça s'est bien passé.", "It went well."] },
   "se rendre": { m: "to go (to a place) / to surrender", tipPrep: "se rendre à + place (Je me rends au travail).", ex: ["Je me rends au travail à huit heures.", "I go to work at eight o'clock."] },
   "se demander": { m: "to wonder", ex: ["Je me demande pourquoi.", "I wonder why."] },
@@ -1320,6 +1340,8 @@ export function areVerbCounterparts(first, second) {
 
 const REFLEXIVE_TWINS = {
   ...Object.fromEntries(Object.keys(AUDITED_REFLEXIVES).map(form => [verbFamilyKey(form), form])),
+  "découvrir": "se découvrir",
+  "écrire": "s'écrire",
   "réveiller": "se réveiller",
   "coucher": "se coucher",
   "habiller": "s'habiller",

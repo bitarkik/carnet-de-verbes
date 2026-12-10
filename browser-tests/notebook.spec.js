@@ -202,6 +202,37 @@ test("audited offline forms can be found on an existing notebook without re-addi
   await expect(page.locator("#verb-count-label")).toHaveText("5 verbs saved");
 });
 
+test("saved découvrir is corrected in place and s'écrire adds both forms offline", async ({page, context}) => {
+  const saved = structuredClone(OFFLINE_DICTIONARY["découvrir"]);
+  saved.tenses.present[1] = "tu découvre*";
+  saved.note = "My existing note";
+  saved.counterpartData = lookupOfflineVerb("se découvrir").verb;
+  saved.counterpartData.tenses.present[1] = "tu te découvre*";
+  await page.addInitScript(({stateKey, saved}) => {
+    localStorage.setItem(stateKey, JSON.stringify({verbs: [saved], tombstones: {}}));
+  }, {stateKey, saved});
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-ready", "true");
+  await context.setOffline(true);
+
+  const discover = page.locator('[data-card-inf="découvrir"]');
+  await expect(discover.locator(".conj-verb").nth(1)).toHaveText("découvres");
+  await discover.getByRole("button", {name: "se découvrir", exact: true}).click();
+  await expect(discover.locator(".conj-verb").nth(1)).toHaveText("te découvres");
+  await expect(discover.getByRole("textbox", {name: "Note for découvrir"})).toHaveValue("My existing note");
+
+  const input = page.getByRole("searchbox", {name: "French verb", exact: true});
+  await input.fill("s’écrire");
+  await input.press("Enter");
+  const write = page.locator(`[data-card-inf="s'écrire"]`);
+  await expect(write.getByRole("heading", {name: "s'écrire", exact: true})).toBeVisible();
+  await write.getByRole("button", {name: "Passé composé", exact: true}).click();
+  await expect(write.locator('[data-speak="ils/elles se sont écrit*"]')).toBeVisible();
+  await write.getByRole("button", {name: "écrire", exact: true}).click();
+  await expect(write.getByRole("heading", {name: "écrire", exact: true})).toBeVisible();
+  await expect(page.locator("#verb-count-label")).toHaveText("2 verbs saved");
+});
+
 for (const startWithReflexive of [false, true]) {
   const first = startWithReflexive ? "se réconcilier" : "réconcilier";
   const second = startWithReflexive ? "réconcilier" : "se réconcilier";

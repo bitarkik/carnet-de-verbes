@@ -1,17 +1,17 @@
 const CACHE_PREFIX = `carnet-de-verbes-${encodeURIComponent(self.registration.scope)}-v`;
-const CACHE_NAME = `${CACHE_PREFIX}39`;
+const CACHE_NAME = `${CACHE_PREFIX}40`;
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./js/updates.js?v=39",
-  "./css/styles.css?v=39",
-  "./js/app.js?v=39",
-  "./js/french-engine.js?v=39",
-  "./js/ai.js?v=39",
-  "./js/word-io.js?v=39",
-  "./js/sync.js?v=39",
-  "./js/practice.js?v=39",
-  "./js/validation.js?v=39",
+  "./js/updates.js?v=40",
+  "./css/styles.css?v=40",
+  "./js/app.js?v=40",
+  "./js/french-engine.js?v=40",
+  "./js/ai.js?v=40",
+  "./js/word-io.js?v=40",
+  "./js/sync.js?v=40",
+  "./js/practice.js?v=40",
+  "./js/validation.js?v=40",
   "./assets/icon.svg",
   "./assets/icon-180.png",
   "./assets/icon-192.png",

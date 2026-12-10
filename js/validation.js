@@ -3,6 +3,19 @@
 export const TENSE_KEYS = ["present", "passeCompose", "imparfait", "futur", "conditionnel"];
 const object = v => v !== null && typeof v === "object" && !Array.isArray(v);
 const text = v => typeof v === "string" && v.length <= 20000;
+
+function repairDecouvrirPresent(verb) {
+  const infinitive = verb.infinitive.normalize("NFC").trim().toLowerCase();
+  const present = verb.tenses.present;
+  if (!present || !/^(?:se\s+)?d[ée]couvrir$/.test(infinitive)) return;
+
+  // Repair the missing -s in the tu row, including in older tables with extra rows.
+  verb.tenses.present = present.map((form, index) => {
+    if (index !== 1 && !/^\s*tu\s/i.test(form)) return form;
+    return form.replace(/^(\s*(?:tu\s+)?(?:te\s+)?)d[ée]couvre(?=[*\s]*$)/i, "$1découvres");
+  });
+}
+
 export function validateVerb(v, depth = 0, { legacy = false } = {}) {
   if (!object(v) || !text(v.infinitive) || !v.infinitive.trim() || !text(v.meaning) ||
       !text(v.pastParticiple) || !["avoir", "être"].includes(v.auxiliary) || !object(v.tenses)) {
@@ -21,16 +34,17 @@ export function validateVerb(v, depth = 0, { legacy = false } = {}) {
   if (v.duolingoTips !== undefined && (!object(v.duolingoTips) || !Object.values(v.duolingoTips).every(text))) throw new Error("Invalid grammar tips.");
   if (v.examples !== undefined && (!Array.isArray(v.examples) || !v.examples.every(e => object(e) && text(e.fr) && text(e.en)))) throw new Error("Invalid examples.");
   if (v.quiz !== undefined && (!object(v.quiz) || !["sentence", "answer", "tense", "en"].every(k => text(v.quiz[k])) || !v.quiz.sentence.includes("____") || (v.quiz.altAnswers !== undefined && (!Array.isArray(v.quiz.altAnswers) || !v.quiz.altAnswers.every(text))) || (v.quiz.explanation !== undefined && !text(v.quiz.explanation)))) throw new Error("Invalid practice question.");
-  if (v.counterpartData === undefined) return structuredClone(v);
-
-  const { counterpartData, ...entry } = v;
+  const { counterpartData, ...fields } = v;
+  const entry = structuredClone(fields);
+  repairDecouvrirPresent(entry);
+  if (counterpartData === undefined) return entry;
   if (depth >= 1) {
     if (!legacy) throw new Error("Nested counterpart data is unsupported.");
     // Older notebooks can contain a cached copy of the original verb inside its counterpart.
-    return structuredClone(entry);
+    return entry;
   }
   return {
-    ...structuredClone(entry),
+    ...entry,
     counterpartData: validateVerb(counterpartData, depth + 1, { legacy })
   };
 }

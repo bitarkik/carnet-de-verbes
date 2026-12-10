@@ -6,7 +6,7 @@ import { mergeNotebookStates, syncWithGitHubGist, saveLocalState, loadLocalState
 import { generateDocxBlob, extractTextFromDocx } from "../js/word-io.js";
 const verb = () => structuredClone(OFFLINE_DICTIONARY.prendre);
 test("all offline entries satisfy external-data schema", () => {
-  assert.equal(Object.keys(OFFLINE_DICTIONARY).length, 154);
+  assert.equal(Object.keys(OFFLINE_DICTIONARY).length, 155);
   Object.values(OFFLINE_DICTIONARY).forEach(v => validateVerb(v));
 });
 test("individual third-person subjects and reflexives resolve", () => {
@@ -14,6 +14,43 @@ test("individual third-person subjects and reflexives resolve", () => {
   assert.equal(lookupOfflineVerb("je me rends").verb.infinitive, "se rendre");
   assert.equal(lookupOfflineVerb("__proto__").ok, false);
 });
+
+test("découvrir and écrire resolve in both forms offline with verified endings", () => {
+  for (const [input, infinitive, other, tu, pluralPast] of [
+    ["decouvres", "découvrir", "se découvrir", "tu découvres", "ils/elles ont découvert"],
+    ["tu te découvres", "se découvrir", "découvrir", "tu te découvres", "ils/elles se sont découvert(e)s"],
+    ["écris", "écrire", "s'écrire", "tu écris", "ils/elles ont écrit"],
+    ["s’ecrire", "s'écrire", "écrire", "tu t'écris", "ils/elles se sont écrit"]
+  ]) {
+    const entry = validateVerb(lookupOfflineVerb(input).verb);
+    assert.equal(entry.infinitive, infinitive);
+    assert.equal(getReflexiveCounterpart(infinitive), other);
+    assert.equal(entry.tenses.present[1].replaceAll("*", ""), tu);
+    assert.equal(entry.tenses.passeCompose[5].replaceAll("*", ""), pluralPast);
+  }
+});
+
+test("older découvrir cards and synced counterparts repair tu without losing rows or notes", () => {
+  const saved = structuredClone(OFFLINE_DICTIONARY["découvrir"]);
+  saved.note = "Keep my note";
+  saved.tenses.present[1] = "tu découvre*";
+  saved.tenses.present.push("on découvre");
+  saved.counterpartData = lookupOfflineVerb("se découvrir").verb;
+  saved.counterpartData.note = "Keep the counterpart note";
+  saved.counterpartData.tenses.present[1] = "tu te découvre*";
+  const remote = {verbs: [saved], tombstones: {partir: 200}};
+
+  const restored = validateState(remote);
+  const merged = mergeNotebookStates({verbs: [], tombstones: {}}, remote);
+  assert.deepEqual(merged, restored);
+  const expected = structuredClone(remote);
+  expected.verbs[0].tenses.present[1] = "tu découvres*";
+  expected.verbs[0].counterpartData.tenses.present[1] = "tu te découvres*";
+  assert.deepEqual(restored, expected);
+  assert.equal(saved.tenses.present[1], "tu découvre*");
+  assert.equal(saved.counterpartData.tenses.present[1], "tu te découvre*");
+});
+
 test("all 28 audited pairs are complete and switchable offline in either direction", () => {
   const pairs = {
     aider: "s'aider", attendre: "s'attendre", casser: "se casser", connaître: "se connaître",

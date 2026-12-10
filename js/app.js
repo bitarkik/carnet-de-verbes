@@ -1,4 +1,4 @@
-import { validateVerb, validateState } from "./validation.js?v=39";
+import { validateVerb, validateState } from "./validation.js?v=40";
 // ==========================================================================
 // Carnet de Verbes — Clean Accordion Notebook Controller (Muse-Inspired)
 // ==========================================================================
@@ -11,7 +11,7 @@ import {
   getReflexiveCounterpart,
   areVerbCounterparts,
   isReflexiveOnly
-} from "./french-engine.js?v=39";
+} from "./french-engine.js?v=40";
 import {
   testGeminiKey,
   testGroqKey,
@@ -19,10 +19,10 @@ import {
   checkVerbCounterpart,
   extractVerbsFromScreenshots,
   extractVerbsFromWordTextWithAI
-} from "./ai.js?v=39";
-import { generateDocxBlob, extractTextFromDocx } from "./word-io.js?v=39";
-import { loadLocalState, saveLocalState, loadSettings, saveSettings as writeSettings, syncWithGitHubGist, mergeNotebookStates } from "./sync.js?v=39";
-import { createPracticeController } from "./practice.js?v=39";
+} from "./ai.js?v=40";
+import { generateDocxBlob, extractTextFromDocx } from "./word-io.js?v=40";
+import { loadLocalState, saveLocalState, loadSettings, saveSettings as writeSettings, syncWithGitHubGist, mergeNotebookStates } from "./sync.js?v=40";
+import { createPracticeController } from "./practice.js?v=40";
 
 const TENSES = [
   { key: "present", label: "Présent" },
@@ -1425,7 +1425,7 @@ function init() {
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker
-        .register("./sw.js?v=39")
+        .register("./sw.js?v=40")
         .then((reg) => {
           reg.update().catch(() => {});
           // Listen for updates and automatically refresh if new version found

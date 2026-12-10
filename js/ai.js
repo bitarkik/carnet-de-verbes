@@ -1,9 +1,9 @@
-import { TENSE_KEYS, validateVerb } from "./validation.js?v=39";
+import { TENSE_KEYS, validateVerb } from "./validation.js?v=40";
 // ==========================================================================
 // Live Google Gemini AI Integration (Verb Lookup, Screenshot Vision, Word Import)
 // ==========================================================================
 
-import { areVerbCounterparts, getReflexiveCounterpart, isReflexiveOnly, lookupOfflineVerb, normalizeVerbEntry, stripAccents } from "./french-engine.js?v=39";
+import { areVerbCounterparts, getReflexiveCounterpart, isReflexiveOnly, lookupOfflineVerb, normalizeVerbEntry, stripAccents } from "./french-engine.js?v=40";
 
 const FLASH_LITE = "gemini-3.5-flash-lite";
 const HYDROGEN = "gemini-4-hydrogen";
@@ -128,10 +128,12 @@ function classifyGeminiResponse(status, error) {
 
 function readGeminiOutput(data) {
   const candidate = data?.candidates?.[0];
-  if (data?.promptFeedback?.blockReason || ["SAFETY", "PROHIBITED_CONTENT", "RECITATION"].includes(candidate?.finishReason)) {
-    throw new AIFailure("blocked", "Gemini blocked this request. Try a shorter phrase or a cropped screenshot.");
+  const promptBlockReason = data?.promptFeedback?.blockReason;
+  const finishReason = candidate?.finishReason;
+  if (promptBlockReason || ["SAFETY", "PROHIBITED_CONTENT", "RECITATION"].includes(finishReason)) {
+    throw new AIFailure("blocked", `Gemini blocked this request (${promptBlockReason || finishReason}).`);
   }
-  if (candidate?.finishReason && candidate.finishReason !== "STOP") {
+  if (finishReason && finishReason !== "STOP") {
     throw new AIFailure("invalid", "Gemini did not finish its answer.");
   }
   const parts = candidate?.content?.parts;
@@ -247,7 +249,7 @@ function classifyGroqResponse(status, error) {
 function readGroqOutput(data) {
   const choice = data?.choices?.[0];
   if (choice?.message?.refusal || choice?.finish_reason === "content_filter") {
-    throw new AIFailure("blocked", "Groq blocked this request. Try a shorter phrase.");
+    throw new AIFailure("blocked", "Groq blocked this request.");
   }
   if (choice?.finish_reason && choice.finish_reason !== "stop") {
     throw new AIFailure("invalid", "Groq did not finish its answer.");
